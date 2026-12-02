@@ -7,7 +7,7 @@ const I=v=>M.trunc(N(v));
 function t(s){let o=[],m,r=/\s+|(\d+(?:\.\d+)?)|"((?:""|[^"])*)"|(\$?[a-z]\$?\d+)|([a-z]+)|(<>|<=|>=|.)/gi;while(m=r.exec(s)){let j=1;while(j<6&&m[j]==null)j++;if(j<6){let v=j==3?m[3].replace(/\$/g,''):m[j];o.push(['nsrwo'[j-1],j==1?+v:j==2?v.replace(/""/g,'"'):v.toUpperCase()])}}o.push(['e','']);return o}
 function p(f){let k=t(f),u=0,z=()=>k[u++],O=x=>k[u][0]=='o'&&k[u][1]==x;
 function y(){let n=z();if(n[0]=='n'||n[0]=='s')return['v',n[1]];if(n[0]=='o'&&n[1]=='('){let r=w();return z(),r}if(n[0]=='w'){if(n[1]=='TRUE'||n[1]=='FALSE')return['v',n[1]=='TRUE'];if(O('(')){z();let a=[];while(!O(')')){a.push(w());if(O(','))z();else break}z();return['call',n[1],a]}return['err','#NAME?']}if(n[0]=='r'){let q=K(n[1]);if(O(':')){z();return['range',q,K(z()[1])]}return['ref',q]}return['err',_V.e]}
-function w(pr){let n;if(O('-')){z();n=['neg',w(6)]}else if(O('+')){z();n=w(6)}else{n=y();while(O('%')){z();n=['pct',n]}}for(;;){let q=k[u][1],bp='=<>'.includes(q[0])?1:q=='&'?2:'+-'.includes(q)?3:'*/'.includes(q)?4:q=='^'?5:0;if(!bp||bp<=pr)break;z();n=['bin',q,n,w(bp)]}return n}
+function w(pr){let n;if(O('-')){z();n=['neg',w(6)]}else if(O('+')){z();n=w(6)}else{n=y();while(O('%')){z();n=['pct',n]}}for(;;){let q=k[u][1],bp=q[0]?('=<>'.includes(q[0])?1:q=='&'?2:'+-'.includes(q)?3:'*/'.includes(q)?4:q=='^'?5:0):0;if(!bp||bp<=pr)break;z();n=['bin',q,n,w(bp)]}return n}
 return w(0)}
 const K=r=>r.slice(1)*26-26+r.charCodeAt()-65,Q=k=>String.fromCharCode(65+k%26)+(M.floor(k/26)+1);
 function G(a,b){let x=a/26|0,y=b/26|0,u=a%26,w=b%26,o=[];if(x>y)[x,y]=[y,x];if(u>w)[u,w]=[w,u];for(let r=x;r<=y;r++)for(let q=u;q<=w;)o.push(r*26+q++);return o}
@@ -36,12 +36,12 @@ function f(a){let nm=a[1],A=a[2],u=i=>X(A[i]),q=(l,h)=>{if(A.length<l|A.length>h
 if(!/^(SUM|AVERAGE|MIN|MAX|COUNT|IF|VLOOKUP|INDEX|MATCH|CONCAT|LEFT|RIGHT|LEN|DATE|YEAR|MONTH|DAY)$/.test(nm))J(e('#NAME?'));
 if(nm=='IF'){q(2,3);return B(u(0))?u(1):A[2]?u(2):false}
 if('SUM AVERAGE MIN MAX'.includes(nm)){q(1,1/0);let t=0,c=0,mn=1/0,mx=-1/0,w=v=>{t+=v;c++;if(v<mn)mn=v;if(v>mx)mx=v};for(let x of A){if(R(x))for(let k of n(x)){let v=g(k);if(E(v))J(v);if($(v)[0]=='n')w(v)}else w(N(X(x)))}if(!isFinite(t))J(_N);if(nm=='SUM')return t||0;if(nm=='AVERAGE'){if(!c)J(_D);return t/c||0}if(!c)return 0;return nm=='MIN'?mn:mx}
-if(nm=='COUNT'){q(1,1/0);let c2=0;for(let x of A){if(R(x))for(let k of n(x))if($(g(k))[0]=='n')c2++;else{let v;try{v=X(x)}catch{continue}if($(v)[0]=='n'||$(v)[0]=='b')c2++;else if($(v)[0]=='s')try{N(v);c2++}catch{}}}return c2}
+if(nm=='COUNT'){q(1,1/0);let c2=0;for(let x of A){if(R(x)){for(let k of n(x))if($(g(k))[0]=='n')c2++}else{let v;try{v=X(x)}catch{continue}if($(v)[0]=='n'||$(v)[0]=='b')c2++;else if($(v)[0]=='s')try{N(v);c2++}catch{}}}return c2}
 if(nm=='CONCAT'){q(1,1/0);return A.flatMap(x=>R(x)?n(x).map(gv):[X(x)]).map(T).join('')}
 if(nm=='VLOOKUP'){q(3,4);let v=u(0);if(v==null)J(_A);if(!R(A[1]))J(_V);let c2=I(u(2)),ap=A[3]?B(u(3)):true;let ks=n(A[1]),[,w,,c0]=hw(ks);if(c2<1)J(_V);if(c2>w)J(_R);let fi=ks.filter(k=>k%26==c0),i=L(fi.map(k=>g(k)),v,ap?1:0);if(i<0)J(_A);return gv(fi[i]+c2-1)}
 if(nm=='INDEX'){q(2,3);if(!R(A[0]))J(_V);let ks=n(A[0]),[h,w,r0,c0]=hw(ks),rw=1,cl=1;if(!A[2]){if(h==1&&w>1)cl=I(u(1));else rw=I(u(1))}else{rw=I(u(1));cl=I(u(2))}if(rw<1||cl<1)J(_V);if(rw>h||cl>w)J(_R);return gv((r0+rw-1)*26+c0+cl-1)}
 if(nm=='MATCH'){q(2,3);let v=u(0);if(v==null)J(_A);if(!R(A[1]))J(_V);let ty=A[2]?M.sign(I(u(2))):1;let ks=n(A[1]),[h,w]=hw(ks);if(h>1&&w>1)J(_A);let i=L(ks.map(k=>g(k)),v,ty);if(i<0)J(_A);return i+1}
-if(nm=='LEFT'||nm=='RIGHT'){q(1,2);let s=T(u(0)),c2=A[1]?I(u(1)):1;if(c2<0)J(_V);return nm=='LEFT'?s.slice(0,c2):s.slice(s.length-c2)}
+if(nm=='LEFT'||nm=='RIGHT'){q(1,2);let s=T(u(0)),c2=A[1]?I(u(1)):1;if(c2<0)J(_V);return nm=='LEFT'?s.slice(0,c2):c2?s.slice(-c2):''}
 if(nm=='LEN'){q(1,1);return T(u(0)).length}
 if(nm=='DATE'){q(3,3);let y2=I(u(0)),m=I(u(1)),d2=I(u(2));if(y2<1900||y2>9999)J(_N);let s=(Date.UTC(y2,m-1,d2)-D0)/864e5;if(!isFinite(s)||s<61||s>2958465)J(_N);return s}
 q(1,1);let sr=M.floor(N(u(0)));if(sr<61||sr>2958465)J(_N);let dt=new Date(D0+sr*864e5);return nm=='YEAR'?dt.getUTCFullYear():nm=='MONTH'?dt.getUTCMonth()+1:dt.getUTCDate()}
